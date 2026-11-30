@@ -11,17 +11,24 @@ using ECommerce.Application.Catalog.Product.UpdateProduct;
 using ECommerce.Application.Catalog.Product.CreateProduct;
 namespace ECommerce.IntegrationTests.Products
 {
+    [Collection("Integration Tests")]
     public class UpdateProductTests
     {
+        private readonly CustomWebApplicationFactory _factory;
+
+        public UpdateProductTests(
+            IntegrationTestFixture fixture)
+        {
+            _factory = fixture.Factory;
+        }
         [Fact]
         public async Task UpdateProduct_WithValidData_Returns200AndUpdatesDatabase()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
 
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+            using var client =
+     await _factory.CreateAuthenticatedStoreOwnerClientAsync();
 
             var originalName = $"Original Product {Guid.NewGuid():N}";
             var updatedName = $"Updated Product {Guid.NewGuid():N}";
@@ -55,7 +62,7 @@ namespace ECommerce.IntegrationTests.Products
                 // Save original database values
                 DateTime originalCreatedAt;
 
-                using (var scope = factory.Services.CreateScope())
+                using (var scope = _factory.Services.CreateScope())
                 {
                     var dbContext = scope.ServiceProvider
                         .GetRequiredService<ApplicationDbContext>();
@@ -92,7 +99,7 @@ namespace ECommerce.IntegrationTests.Products
                 Assert.Equal(updatedName, updatedProduct.Name);
 
                 // Assert database persistence
-                using var verificationScope = factory.Services.CreateScope();
+                using var verificationScope = _factory.Services.CreateScope();
 
                 var verificationDb = verificationScope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -115,9 +122,9 @@ namespace ECommerce.IntegrationTests.Products
             finally
             {
                 // Cleanup even if an assertion fails
-                using var scope = factory.Services.CreateScope();
+                using var cleanupScope = _factory.Services.CreateScope();
 
-                var dbContext = scope.ServiceProvider
+                var dbContext = cleanupScope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
 
                 if (productId.HasValue)
@@ -140,15 +147,15 @@ namespace ECommerce.IntegrationTests.Products
         public async Task UpdateProduct_WhenProductDoesNotExist_Returns404()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+
+            using var client =
+    await _factory.CreateAuthenticatedStoreOwnerClientAsync();
 
             const long productId = long.MaxValue;
 
             // Verify the chosen ID really does not exist
-            using (var scope = factory.Services.CreateScope())
+            using (var scope = _factory.Services.CreateScope())
             {
                 var db = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -192,10 +199,10 @@ namespace ECommerce.IntegrationTests.Products
             string expectedError)
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+
+            using var client =
+    await _factory.CreateAuthenticatedStoreOwnerClientAsync();
 
             var request = new
             {
@@ -224,10 +231,10 @@ namespace ECommerce.IntegrationTests.Products
         public async Task UpdateProduct_WhenReferencesDoNotExist_Returns400()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+
+            using var client =
+    await _factory.CreateAuthenticatedStoreOwnerClientAsync();
 
             var name = $"Reference Test {Guid.NewGuid():N}";
             var productId = 0L;
@@ -239,7 +246,7 @@ namespace ECommerce.IntegrationTests.Products
 
                 const long missingId = long.MaxValue;
 
-                using (var scope = factory.Services.CreateScope())
+                using (var scope = _factory.Services.CreateScope())
                 {
                     var db = scope.ServiceProvider
                         .GetRequiredService<ApplicationDbContext>();
@@ -273,7 +280,7 @@ namespace ECommerce.IntegrationTests.Products
                 Assert.Contains("Category.NotFound", body);
 
                 // Verify original product remains unchanged
-                using var scope2 = factory.Services.CreateScope();
+                using var scope2 = _factory.Services.CreateScope();
 
                 var verifyDb = scope2.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -288,20 +295,20 @@ namespace ECommerce.IntegrationTests.Products
             }
             finally
             {
-                using var scope = factory.Services.CreateScope();
+                using var cleanupScope = _factory.Services.CreateScope();
 
-                var db = scope.ServiceProvider
+                var dbContext = cleanupScope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
 
                 if (productId > 0)
                 {
-                    await db.Products
+                    await dbContext.Products
                         .Where(p => p.ProductId == productId)
                         .ExecuteDeleteAsync();
                 }
                 else
                 {
-                    await db.Products
+                    await dbContext.Products
                         .Where(p => p.Name == name)
                         .ExecuteDeleteAsync();
                 }
@@ -312,10 +319,9 @@ namespace ECommerce.IntegrationTests.Products
         public async Task UpdateProduct_WhenNameUnchanged_PreservesSlug()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+            using var client =
+    await _factory.CreateAuthenticatedStoreOwnerClientAsync();
 
             var name = $"Slug Test {Guid.NewGuid():N}";
             var productId = 0L;
@@ -348,7 +354,7 @@ namespace ECommerce.IntegrationTests.Products
                 Assert.Equal(originalSlug, updated.Slug);
 
                 // Verify SQL Server
-                using var scope = factory.Services.CreateScope();
+                using var scope = _factory.Services.CreateScope();
 
                 var db = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -362,7 +368,7 @@ namespace ECommerce.IntegrationTests.Products
             }
             finally
             {
-                using var scope = factory.Services.CreateScope();
+                using var scope = _factory.Services.CreateScope();
 
                 var db = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -387,10 +393,9 @@ namespace ECommerce.IntegrationTests.Products
         public async Task UpdateProduct_WhenSlugExists_GeneratesUniqueSlug()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+            using var client =
+    await _factory.CreateAuthenticatedStoreOwnerClientAsync();
 
             var suffix = Guid.NewGuid().ToString("N");
             var firstName = $"Existing Product {suffix}";
@@ -434,7 +439,7 @@ namespace ECommerce.IntegrationTests.Products
                 Assert.Equal(secondId, updated.ProductId);
 
                 // Verify both products remain in SQL Server
-                using var scope = factory.Services.CreateScope();
+                using var scope = _factory.Services.CreateScope();
 
                 var db = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -450,7 +455,7 @@ namespace ECommerce.IntegrationTests.Products
             }
             finally
             {
-                using var scope = factory.Services.CreateScope();
+                using var scope = _factory.Services.CreateScope();
 
                 var db = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
