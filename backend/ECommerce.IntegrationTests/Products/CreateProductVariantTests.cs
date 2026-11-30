@@ -10,16 +10,22 @@ using ECommerce.Application.Catalog.ProductVariant.CreateProductVariant;
 
 namespace ECommerce.IntegrationTests.Products
 {
+    [Collection("Integration Tests")]
     public class CreateProductVariantTests
     {
+        private readonly CustomWebApplicationFactory _factory;
+
+        public CreateProductVariantTests(
+            IntegrationTestFixture fixture)
+        {
+            _factory = fixture.Factory;
+        }
         [Fact]
         public async Task CreateVariant_WithValidData_CreatesVariantAttributesAndInventory()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+            using var client = await _factory.CreateCsrfClientAsync();
 
             var uniqueId = Guid.NewGuid().ToString("N");
             var productName = $"Test Product {uniqueId}";
@@ -101,7 +107,7 @@ namespace ECommerce.IntegrationTests.Products
                 Assert.Equal(0, result.OnHandQuantity);
 
                 // Assert: actual database state
-                using var scope = factory.Services.CreateScope();
+                using var scope = _factory.Services.CreateScope();
 
                 var db = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -145,7 +151,7 @@ namespace ECommerce.IntegrationTests.Products
             finally
             {
                 // Cleanup in FK dependency order
-                using var scope = factory.Services.CreateScope();
+                using var scope = _factory.Services.CreateScope();
 
                 var db = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -189,10 +195,9 @@ namespace ECommerce.IntegrationTests.Products
         public async Task CreateVariant_WhenProductDoesNotExist_Returns404()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+
+            using var client = await _factory.CreateCsrfClientAsync();
 
             const long productId = long.MaxValue;
 
@@ -220,10 +225,9 @@ namespace ECommerce.IntegrationTests.Products
         public async Task CreateVariant_WhenSkuAlreadyExists_Returns409()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+
+            using var client = await _factory.CreateCsrfClientAsync();
 
             var productName = $"Duplicate SKU Test {Guid.NewGuid():N}";
             var sku = $"DUP-{Guid.NewGuid():N}".ToUpperInvariant();
@@ -262,7 +266,7 @@ namespace ECommerce.IntegrationTests.Products
                 Assert.Contains("Variant.DuplicateSku", body);
 
                 // Verify only one variant exists with this SKU
-                using var scope = factory.Services.CreateScope();
+                using var scope = _factory.Services.CreateScope();
 
                 var db = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -274,7 +278,7 @@ namespace ECommerce.IntegrationTests.Products
             }
             finally
             {
-                using var scope = factory.Services.CreateScope();
+                using var scope = _factory.Services.CreateScope();
 
                 var db = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -321,10 +325,9 @@ namespace ECommerce.IntegrationTests.Products
             string priceText)
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+
+            using var client = await _factory.CreateCsrfClientAsync();
 
             var sku = $"PRICE-{Guid.NewGuid():N}".ToUpperInvariant();
             var price = decimal.Parse(
@@ -354,14 +357,15 @@ namespace ECommerce.IntegrationTests.Products
 
             Assert.Contains(expectedCode, body);
         }
+
         [Fact]
         public async Task CreateVariant_WithDuplicateAttributeNames_Returns400()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+
+            using var client = await _factory.CreateCsrfClientAsync();
+
 
             var sku = $"ATTR-{Guid.NewGuid():N}".ToUpperInvariant();
 

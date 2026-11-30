@@ -9,17 +9,26 @@ using System.Net;
 using System.Net.Http.Json;
 namespace ECommerce.IntegrationTests.Products
 {
-    public class GetProductByIdTests
+    [Collection("Integration Tests")]
+    public class GetProductByIdTests 
     {
+
+        private readonly CustomWebApplicationFactory _factory;
+
+        public GetProductByIdTests(
+            IntegrationTestFixture fixture)
+        {
+            _factory = fixture.Factory;
+        }
+
+
         [Fact]
         public async Task GetById_WhenProductExists_Returns200OK()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
+         
 
-            await factory.InitializeDatabaseAsync();
-
-            using var scope = factory.Services.CreateScope();//
+            using var scope = _factory.Services.CreateScope();//
 
             var dbContext = scope.ServiceProvider
                 .GetRequiredService<ApplicationDbContext>();
@@ -36,7 +45,7 @@ namespace ECommerce.IntegrationTests.Products
             try
             {
                 ///This is where the actual API test happens.Sending the HTTP request
-                using var client = factory.CreateClient();
+                using var client = _factory.CreateClient();
 
                 // Act
                 var response = await client.GetAsync(
@@ -67,11 +76,9 @@ namespace ECommerce.IntegrationTests.Products
         public async Task GetById_WhenProductDoesNotExist_Returns404NotFound()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
+           
 
-            await factory.InitializeDatabaseAsync();
-
-            using var client = factory.CreateClient();
+            using var client = _factory.CreateClient();
 
             // Act
             var response = await client.GetAsync(
@@ -85,11 +92,9 @@ namespace ECommerce.IntegrationTests.Products
         public async Task GetById_WhenProductIsInactive_Returns404NotFound()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
+            
 
-            await factory.InitializeDatabaseAsync();
-
-            using var scope = factory.Services.CreateScope();
+            using var scope = _factory.Services.CreateScope();
 
             var dbContext = scope.ServiceProvider
                 .GetRequiredService<ApplicationDbContext>();
@@ -104,7 +109,7 @@ namespace ECommerce.IntegrationTests.Products
 
             try
             {
-                using var client = factory.CreateClient();
+                using var client = _factory.CreateClient();
 
                 // Act
                 var response = await client.GetAsync(
@@ -126,11 +131,9 @@ namespace ECommerce.IntegrationTests.Products
         public async Task GetById_WhenProductHasImages_ReturnsImagesInCorrectOrder()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
+         
 
-            await factory.InitializeDatabaseAsync();
-
-            using var scope = factory.Services.CreateScope();
+            using var scope = _factory.Services.CreateScope();
 
             var dbContext = scope.ServiceProvider
                 .GetRequiredService<ApplicationDbContext>();
@@ -150,7 +153,7 @@ namespace ECommerce.IntegrationTests.Products
                     dbContext,
                     productId);
 
-                using var client = factory.CreateClient();
+                using var client = _factory.CreateClient();
 
                 // Act
                 var response = await client.GetAsync(
@@ -190,11 +193,9 @@ namespace ECommerce.IntegrationTests.Products
         public async Task GetById_WhenProductHasVariants_ReturnsOnlyActiveVariantsWithSortedAttributes()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
+            
 
-            await factory.InitializeDatabaseAsync();
-
-            using var scope = factory.Services.CreateScope();
+            using var scope = _factory.Services.CreateScope();
 
             var dbContext = scope.ServiceProvider
                 .GetRequiredService<ApplicationDbContext>();
@@ -215,7 +216,7 @@ namespace ECommerce.IntegrationTests.Products
                     dbContext,
                     productId);
 
-                using var client = factory.CreateClient();
+                using var client = _factory.CreateClient();
 
                 // Act
                 var response = await client.GetAsync(

@@ -123,7 +123,8 @@ builder.Host.UseSerilog((context, services, configuration) =>
     configuration
         .ReadFrom.Configuration(context.Configuration)
         .ReadFrom.Services(services);
-});
+},
+preserveStaticLogger: true);
 // Add services to the container.
 
 builder.Services.AddControllersWithViews(options =>

@@ -1,16 +1,40 @@
-﻿using ECommerce.IntegrationTests.Fixtures;
-
+﻿using ECommerce.Infrastructure.Persistence;
+using ECommerce.IntegrationTests.Fixtures;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
 namespace ECommerce.IntegrationTests.Database
 {
+    [Collection("Integration Tests")]
     public class DatabaseInitializationTests
     {
+        private readonly CustomWebApplicationFactory _factory;
+
+        public DatabaseInitializationTests(
+            IntegrationTestFixture fixture)
+        {
+            _factory = fixture.Factory;
+        }
+
         [Fact]
         public async Task InitializeDatabase_ShouldApplyMigrations()
         {
-            //It checks that the application can initialize its test database without throwing an exception.
-            using var factory = new CustomWebApplicationFactory();
+            // Arrange
+            using var scope = _factory.Services.CreateScope();
 
-            await factory.InitializeDatabaseAsync();
+            var dbContext = scope.ServiceProvider
+                .GetRequiredService<ApplicationDbContext>();
+
+            // Act
+            var pendingMigrations = await dbContext.Database
+                .GetPendingMigrationsAsync();
+
+            var appliedMigrations = await dbContext.Database
+                .GetAppliedMigrationsAsync();
+
+            // Assert
+            Assert.Empty(pendingMigrations);
+
+            Assert.NotEmpty(appliedMigrations);
         }
     }
 }

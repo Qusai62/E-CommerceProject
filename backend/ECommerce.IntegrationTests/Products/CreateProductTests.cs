@@ -10,17 +10,25 @@ using ECommerce.Application.Catalog.Product.CreateProduct;
 
 namespace ECommerce.IntegrationTests.Products
 {
+    [Collection("Integration Tests")]
     public class CreateProductTests
     {
+
+        private readonly CustomWebApplicationFactory _factory;
+
+        public CreateProductTests(
+            IntegrationTestFixture fixture)
+        {
+            _factory = fixture.Factory;
+        }
+
         [Fact]
         public async Task CreateProduct_WithValidData_Returns201Created()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
 
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+            using var client = await _factory.CreateCsrfClientAsync();
 
             var productName = $"Integration Product {Guid.NewGuid():N}";
             long? createdProductId = null;
@@ -50,7 +58,7 @@ namespace ECommerce.IntegrationTests.Products
 
                 Assert.True(createdProductId > 0);
 
-                using var scope = factory.Services.CreateScope();
+                using var scope = _factory.Services.CreateScope();
 
                 var dbContext = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -69,7 +77,7 @@ namespace ECommerce.IntegrationTests.Products
             //It also executes during ordinary exception propagation.
             finally
             {
-                using var scope = factory.Services.CreateScope();
+                using var scope = _factory.Services.CreateScope();
 
                 var dbContext = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -94,11 +102,8 @@ namespace ECommerce.IntegrationTests.Products
         public async Task CreateProduct_WithInvalidIds_Returns400BadRequest()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
 
-            await factory.InitializeDatabaseAsync();
-
-            using var client = factory.CreateClient();
+            using var client = await _factory.CreateCsrfClientAsync();
 
             var request = new
             {
@@ -129,11 +134,9 @@ namespace ECommerce.IntegrationTests.Products
         public async Task CreateProduct_WhenBrandAndCategoryDoNotExist_Returns400BadRequest()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
 
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+            using var client = await _factory.CreateCsrfClientAsync();
 
             var productName = $"Missing References {Guid.NewGuid():N}";
 
@@ -162,7 +165,7 @@ namespace ECommerce.IntegrationTests.Products
             Assert.Contains("Category.NotFound", responseBody);
 
             // Verify the rejected product was not persisted.
-            using var scope = factory.Services.CreateScope();
+            using var scope = _factory.Services.CreateScope();
 
             var dbContext = scope.ServiceProvider
                 .GetRequiredService<ApplicationDbContext>();
@@ -177,11 +180,9 @@ namespace ECommerce.IntegrationTests.Products
         public async Task CreateProduct_WithDuplicateSlug_GeneratesUniqueSlug()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
 
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+            using var client = await _factory.CreateCsrfClientAsync();
 
             var uniqueName = $"Duplicate Test {Guid.NewGuid():N}";
 
@@ -237,7 +238,7 @@ namespace ECommerce.IntegrationTests.Products
                     secondProduct.Slug);
 
                 // Assert: both products exist in SQL Server
-                using var scope = factory.Services.CreateScope();
+                using var scope = _factory.Services.CreateScope();
 
                 var dbContext = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -255,7 +256,7 @@ namespace ECommerce.IntegrationTests.Products
             finally
             {
                 // Cleanup
-                using var scope = factory.Services.CreateScope();
+                using var scope = _factory.Services.CreateScope();
 
                 var dbContext = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -270,11 +271,9 @@ namespace ECommerce.IntegrationTests.Products
         public async Task CreateProduct_WhenNameExceeds200Characters_Returns400BadRequest()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
 
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+            using var client = await _factory.CreateCsrfClientAsync();
 
             var longName = new string('A', 201);
 
@@ -302,7 +301,7 @@ namespace ECommerce.IntegrationTests.Products
             Assert.Contains("Product.NameTooLong", responseBody);
 
             // Assert database state
-            using var scope = factory.Services.CreateScope();
+            using var scope = _factory.Services.CreateScope();
 
             var dbContext = scope.ServiceProvider
                 .GetRequiredService<ApplicationDbContext>();
@@ -317,11 +316,9 @@ namespace ECommerce.IntegrationTests.Products
         public async Task CreateProduct_WhenDescriptionExceeds2000Characters_Returns400BadRequest()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
 
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+            using var client = await _factory.CreateCsrfClientAsync();
 
             var productName = $"Description Test {Guid.NewGuid():N}";
             var longDescription = new string('A', 2001);
@@ -352,7 +349,7 @@ namespace ECommerce.IntegrationTests.Products
                 responseBody);
 
             // Assert: product was not saved
-            using var scope = factory.Services.CreateScope();
+            using var scope = _factory.Services.CreateScope();
 
             var dbContext = scope.ServiceProvider
                 .GetRequiredService<ApplicationDbContext>();
@@ -368,11 +365,9 @@ namespace ECommerce.IntegrationTests.Products
         public async Task CreateProduct_WhenNameHasExactly200Characters_Returns201Created()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
 
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+            using var client = await _factory.CreateCsrfClientAsync();
 
             var productName = new string('A', 168)
                 + Guid.NewGuid().ToString("N");
@@ -412,7 +407,7 @@ namespace ECommerce.IntegrationTests.Products
                 Assert.True(productId > 0);
 
                 // Assert database state
-                using var scope = factory.Services.CreateScope();
+                using var scope = _factory.Services.CreateScope();
 
                 var dbContext = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -430,7 +425,7 @@ namespace ECommerce.IntegrationTests.Products
             finally
             {
                 // Cleanup
-                using var scope = factory.Services.CreateScope();
+                using var scope = _factory.Services.CreateScope();
 
                 var dbContext = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -445,11 +440,9 @@ namespace ECommerce.IntegrationTests.Products
         public async Task CreateProduct_WhenRequestsAreConcurrent_DoesNotCreateDuplicateSlugs()
         {
             // Arrange
-            using var factory = new CustomWebApplicationFactory();
 
-            await factory.InitializeDatabaseAsync();
 
-            using var client = factory.CreateClient();
+            using var client = await _factory.CreateCsrfClientAsync();
 
             var productName = $"Concurrent Test {Guid.NewGuid():N}";
 
@@ -486,7 +479,7 @@ namespace ECommerce.IntegrationTests.Products
                 Assert.Contains(HttpStatusCode.Created, statuses);
 
                 // Assert: check persisted product slugs
-                using var scope = factory.Services.CreateScope();
+                using var scope =_factory.Services.CreateScope();
 
                 var dbContext = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();
@@ -508,7 +501,7 @@ namespace ECommerce.IntegrationTests.Products
             finally
             {
                 // Cleanup
-                using var scope = factory.Services.CreateScope();
+                using var scope = _factory.Services.CreateScope();
 
                 var dbContext = scope.ServiceProvider
                     .GetRequiredService<ApplicationDbContext>();

@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ECommerce.Infrastructure", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ECommerce.IntegrationTests", "ECommerce.IntegrationTests\ECommerce.IntegrationTests.csproj", "{0781D994-A10D-492F-BCAD-17842F906576}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ECommerce.UnitTests", "ECommerce.UnitTests\ECommerce.UnitTests.csproj", "{C83D114A-C585-47B6-AB9A-6CD34A949464}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -43,6 +45,10 @@ Global
 		{0781D994-A10D-492F-BCAD-17842F906576}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0781D994-A10D-492F-BCAD-17842F906576}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0781D994-A10D-492F-BCAD-17842F906576}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C83D114A-C585-47B6-AB9A-6CD34A949464}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C83D114A-C585-47B6-AB9A-6CD34A949464}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C83D114A-C585-47B6-AB9A-6CD34A949464}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C83D114A-C585-47B6-AB9A-6CD34A949464}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -53,6 +59,7 @@ Global
 		{CC1F2510-2A95-4678-AF1C-B381D11AF912} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{68D08241-8A01-451F-B41F-CB46D189E920} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{0781D994-A10D-492F-BCAD-17842F906576} = {700F6F33-B3D5-432C-9E18-81849F997961}
+		{C83D114A-C585-47B6-AB9A-6CD34A949464} = {700F6F33-B3D5-432C-9E18-81849F997961}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {7913BC69-5636-42BF-80C6-406FFCE4A079}
